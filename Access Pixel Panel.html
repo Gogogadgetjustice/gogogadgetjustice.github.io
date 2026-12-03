@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Access Pixel</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{--bg:#f4efe8;--panel:#fff;--ink:#1b1b22;--line:#7d786c;--accent:#5b3df5;--on:#fff;--focus:#d6006f;--fs:16px;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161c;--panel:#23212b;--ink:#f3eff8;--line:#7d7893;--accent:#a99cff;--on:#14101f;--focus:#ffe14d}}
+:root[data-theme="dark"]{--bg:#17161c;--panel:#23212b;--ink:#f3eff8;--line:#7d7893;--accent:#a99cff;--on:#14101f;--focus:#ffe14d}
+:root[data-theme="hc"]{--bg:#000;--panel:#000;--ink:#fff;--line:#fff;--accent:#ffe600;--on:#000;--focus:#00ff6a}
+:root[data-large]{--fs:20px}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:var(--fs)/1.4 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1{font-size:1.6em;margin:0}h2{font-size:1em;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06em}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input[type=color]{font:inherit;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:6px;min-height:44px;min-width:44px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700}
+:focus-visible{outline:4px solid var(--focus);outline-offset:2px}
+label.chk{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
+kbd{font:700 .75em monospace;border:1px solid currentColor;border-radius:3px;padding:0 4px;margin-left:6px;opacity:.8}
+.app{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:center}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.tools{width:200px;display:flex;flex-direction:column;gap:6px}
+.tools button{text-align:left;display:flex;justify-content:space-between;align-items:center}
+.side{width:320px;max-width:100%}
+.stage{flex:1 1 420px;max-width:760px;min-width:0}
+#cv{display:block;width:min(100%,var(--w,512px));aspect-ratio:1;image-rendering:pixelated;border:3px solid var(--line);touch-action:none;margin:0 auto;background:#ccc}
+#info{text-align:center;margin:8px 0;min-height:1.4em}
+#pal{display:flex;flex-wrap:wrap;gap:2px}
+.sw{width:30px;height:30px;min-height:0;min-width:0;padding:0;border:1px solid #0006;border-radius:2px;font-weight:700;font-size:.8em}
+:root[data-large] .sw{width:38px;height:38px}
+.sw:hover{border-color:var(--ink);transform:scale(1.15)}
+#pal .sw[data-r="1"]{outline:3px solid var(--ink);outline-offset:1px;z-index:2}
+#pal .sw[data-r="2"]{outline:3px dashed var(--ink);outline-offset:1px;z-index:2}
+.big{width:44px;height:44px;border:3px solid var(--ink);border-radius:4px;display:inline-block}
+#frames{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+.fr{display:flex;flex-direction:column;align-items:center;padding:4px;flex:none;min-height:0}
+.fr canvas{width:56px;height:56px;image-rendering:pixelated;background:#ddd}
+.fr[aria-current]{border-color:var(--accent);border-width:4px}
+#status{position:sticky;bottom:0;margin-top:12px;padding:10px 14px;background:var(--panel);border:2px solid var(--focus);border-radius:6px;font-weight:700}
+p.hint{font-size:.85em;margin:6px 0 0;opacity:.85}
+select{max-width:100%}
+.lr{display:flex;gap:4px;margin-bottom:4px}.lr button:first-child{flex:1;text-align:left}.lr button[aria-current]{border-color:var(--accent);border-width:4px}
+#dw{position:fixed;width:44px;height:44px;border-radius:50%;pointer-events:none;display:none;z-index:50;-webkit-mask:radial-gradient(circle,transparent 15px,#000 16px);mask:radial-gradient(circle,transparent 15px,#000 16px)}
+.scan{outline:5px solid var(--focus)!important;outline-offset:2px;box-shadow:0 0 0 9px #000!important;position:relative;z-index:5}
+#switchbtn{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(80px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;font-size:1.2em;font-weight:700;background:var(--accent);color:var(--on);border-width:4px;z-index:60}
+.pad{display:grid;grid-template-columns:repeat(3,72px);grid-auto-rows:72px;gap:8px;justify-content:center;margin-bottom:8px}.pad button{min-height:0;font-size:1.5em;padding:0}
+#menubar{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:var(--bg);padding:8px 0 10px;margin-bottom:10px;border-bottom:3px solid var(--line)}
+.brand{font-size:1.15em}
+#menubar button[aria-expanded=true],#menubar button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700}
+#drawer{width:360px;max-width:100%;position:sticky;top:calc(var(--bar,70px) + 8px);max-height:calc(100vh - var(--bar,70px) - 90px);overflow:auto;align-self:flex-start}
+#dclose{width:100%;margin-bottom:8px;font-weight:700}
+@media (max-width:900px){#drawer{position:fixed;left:8px;right:8px;bottom:70px;top:auto;width:auto;max-height:55vh;z-index:40;background:var(--bg);padding:8px;border:3px solid var(--line);border-radius:10px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:no-preference){.sw{transition:transform .08s}}
+</style>
+</head>
+<body>
+<svg class="sr" aria-hidden="true"><defs>
+<filter id="f-p" color-interpolation-filters="sRGB"><feColorMatrix values=".152 1.053 -.205 0 0 .115 .786 .099 0 0 -.004 -.048 1.052 0 0 0 0 0 1 0"/></filter>
+<filter id="f-d" color-interpolation-filters="sRGB"><feColorMatrix values=".367 .861 -.228 0 0 .280 .673 .047 0 0 -.012 .043 .969 0 0 0 0 0 1 0"/></filter>
+<filter id="f-t" color-interpolation-filters="sRGB"><feColorMatrix values="1.256 -.077 -.179 0 0 -.078 .931 .148 0 0 .005 .691 .304 0 0 0 0 0 1 0"/></filter>
+<filter id="f-m" color-interpolation-filters="sRGB"><feColorMatrix values=".299 .587 .114 0 0 .299 .587 .114 0 0 .299 .587 .114 0 0 0 0 0 1 0"/></filter>
+</defs></svg>
+
+<nav id="menubar" aria-label="Main menu">
+  <strong class="brand">Access Pixel</strong>
+  <div class="row" role="group" aria-label="Open a menu">
+    <button data-menu="options" aria-expanded="false" aria-controls="p-options">Tool options</button>
+    <button data-menu="colours" aria-expanded="false" aria-controls="p-colours">Colours</button>
+    <button data-menu="layers" aria-expanded="false" aria-controls="p-layers">Layers</button>
+    <button data-menu="frames" aria-expanded="false" aria-controls="p-frames">Frames</button>
+    <button data-menu="selection" aria-expanded="false" aria-controls="p-selection">Selection</button>
+    <button data-menu="file" aria-expanded="false" aria-controls="p-file">File</button>
+    <button data-menu="settings" aria-expanded="false" aria-controls="p-settings">Settings</button>
+  </div>
+  <div class="row"><button id="qundo">Undo</button><button id="qredo">Redo</button><button id="qplay" aria-pressed="false">Play</button></div>
+</nav>
+
+<div class="app">
+  <aside class="tools panel" aria-label="Tools">
+    <h2>Tools</h2>
+    <div id="toolbtns" class="tools" style="padding:0;gap:6px"></div>
+    </aside>
+
+  <main class="stage">
+    <div id="vf">
+      <canvas id="cv" tabindex="0" role="application" aria-label="Drawing canvas. Arrow keys move the cursor. Space uses the current tool."></canvas>
+      <div id="info" aria-hidden="true"></div>
+      <div class="panel"><h2>Palette</h2><div id="pal" role="group" aria-label="Palette. Enter picks colour 1, Shift plus Enter picks colour 2."></div>
+      <p class="hint">Click = colour 1 · Right-click or Shift+click = colour 2 · Keys 1–9 pick the first nine swatches.</p></div>
+    </div>
+  <div class="panel" id="pad" hidden><h2>On-screen controls</h2>
+      <div class="pad"><span></span><button data-m="0,-1" aria-label="Move cursor up">▲</button><span></span>
+        <button data-m="-1,0" aria-label="Move cursor left">◀</button><button id="pen" aria-pressed="false" aria-label="Pen: press to put the pen down or lift it" style="font-size:1em">Pen up</button><button data-m="1,0" aria-label="Move cursor right">▶</button>
+        <span></span><button data-m="0,1" aria-label="Move cursor down">▼</button><span></span></div>
+      <label>Jump <select id="step"><option>1</option><option>2</option><option>4</option><option>8</option></select> pixels per press</label>
+      <p class="hint">Pen down works like holding the mouse button: move the cursor and it draws, or stretches a line, box or gradient. Press Pen again to finish. Hold an arrow to repeat.</p>
+    </div>
+  </main>
+
+  <aside id="drawer" class="side" hidden>
+    <button id="dclose">Close menu ✕</button>
+    <div class="panel" id="p-options" hidden><h2 tabindex="-1">Tool options</h2><div style="display:flex;flex-direction:column;gap:8px">
+    <button id="mirror" aria-pressed="false">Mirror <kbd>M</kbd></button>
+    <button id="onion" aria-pressed="false">Onion skin <kbd>O</kbd></button>
+    <button id="gridbtn" aria-pressed="true">Grid lines <kbd>#</kbd></button>
+    <label class="chk"><input type="checkbox" id="filled"> Filled shapes</label>
+    <label>Brush pattern <select id="brush"><option value="solid">Solid</option><option value="checker">Checker (50%)</option><option value="sparse">Sparse dots (25%)</option><option value="dense">Dense (75%)</option><option value="hlines">Horizontal lines</option><option value="vlines">Vertical lines</option><option value="diag">Diagonal</option></select></label>
+    <label>Gradient style <select id="bands"><option value="d">Dithered (pixel-art)</option><option value="0">Smooth</option><option value="3">3 bands</option><option value="5" selected>5 bands</option><option value="8">8 bands</option></select></label>
+    <label class="chk"><input type="checkbox" id="snap" checked> Gradient snaps to palette</label>
+    <label>Canvas size <select id="size"><option>16</option><option selected>32</option><option>64</option></select></label>
+    <label>Zoom <select id="zoom"><option value="384">Small</option><option value="512" selected>Medium</option><option value="704">Large</option></select></label>
+  </div></div>
+    <div class="panel" id="p-settings" hidden><h2 tabindex="-1">Settings</h2><div style="display:flex;flex-direction:column;gap:8px">
+    <label>Theme <select id="theme"><option value="">Match my device</option><option value="light">Light</option><option value="dark">Dark</option><option value="hc">High contrast</option></select></label>
+    <label class="chk"><input type="checkbox" id="large"> Large interface</label>
+    <label>Colour-vision preview <select id="vision"><option value="">Off</option><option value="p">Protanopia (no red)</option><option value="d">Deuteranopia (no green)</option><option value="t">Tritanopia (no blue)</option><option value="m">Greyscale</option></select></label>
+    <label class="chk"><input type="checkbox" id="keys" checked> Single-key shortcuts</label>
+    <label class="chk"><input type="checkbox" id="dwell"> Dwell click (hover to click)</label>
+    <label>Dwell time <select id="dwms"><option value="600">0.6 s</option><option value="1000" selected>1 s</option><option value="1500">1.5 s</option><option value="2500">2.5 s</option></select></label>
+    <label class="chk"><input type="checkbox" id="sticky"> Sticky Space (tap to start, tap to stop)</label>
+    <label class="chk"><input type="checkbox" id="padt"> On-screen arrow pad</label>
+    <label class="chk"><input type="checkbox" id="scan"> Switch scanning</label>
+    <label>Scan speed <select id="scanms"><option value="800">Fast (0.8 s)</option><option value="1200" selected>Medium (1.2 s)</option><option value="2000">Slow (2 s)</option><option value="3000">Very slow (3 s)</option></select></label>
+  </div></div>
+    <div class="panel" id="p-colours" hidden><h2 tabindex="-1">Colours</h2>
+      <div class="row"><span class="big" id="fgbox"></span><span class="big" id="bgbox" style="border-style:dashed"></span>
+        <div><b id="fgname"></b><br><span id="bgname" style="font-size:.85em"></span></div></div>
+      <div class="row" style="margin-top:8px">
+        <label>Custom <input type="color" id="custom" value="#1b1b22"></label>
+        <button id="addc">Add to palette</button><button id="remc">Remove</button><button id="swap">Swap <kbd>X</kbd></button>
+      </div>
+      <h2 style="margin-top:14px">Palette source</h2>
+      <select id="preset" aria-label="Preset palettes"></select>
+      <div class="row" style="margin-top:8px"><button id="imp">Make palette from image…</button>
+        <input type="file" id="file" accept="image/*,.hex,.txt" class="sr" aria-label="Choose an image or .hex palette file"></div>
+      <label>Colours to pick <select id="ncol"><option>8</option><option>16</option><option selected>32</option><option>48</option></select></label>
+      <label class="chk"><input type="checkbox" id="place"> Also draw the image onto this frame</label>
+      <button id="savepal">Save palette (.hex)</button>
+    </div>
+
+    <div class="panel" id="p-layers" hidden><h2 tabindex="-1">Layers</h2>
+      <div class="row"><button id="ladd">Add</button><button id="ldel">Delete</button><button id="lup" aria-label="Move layer up">▲ Up</button><button id="ldn" aria-label="Move layer down">▼ Down</button></div>
+      <div id="layers" role="list" aria-label="Layers, top first" style="margin-top:8px"></div>
+      <label style="display:block;margin-top:8px">Selected layer opacity: <b id="lopv">100%</b><input type="range" id="lop" min="0" max="100" step="5" value="100" style="width:100%;height:32px;accent-color:var(--accent)"></label>
+      <p class="hint">Drawing happens on the highlighted layer. Layers are shared by every frame.</p>
+    </div>
+    <div class="panel" id="p-selection" hidden><h2 tabindex="-1">Selection</h2>
+      <p class="hint" style="margin-top:0">Choose Select box (S) and drag a box. Drag inside it to move. Paste lands at the cursor.</p>
+      <div class="row"><button data-s="copy">Copy</button><button data-s="cut">Cut</button><button data-s="paste">Paste</button><button data-s="fh">Flip ↔</button><button data-s="fv">Flip ↕</button><button data-s="clear">Clear</button><button data-s="all">Select all</button></div>
+    </div>
+    <div class="panel" id="p-frames" hidden><h2 tabindex="-1">Frames</h2>
+      <div class="row">
+        <button id="fnew">New <kbd>N</kbd></button><button id="fdup">Copy <kbd>D</kbd></button>
+        <button id="fdel">Delete <kbd>Del</kbd></button><button id="fclr">Clear <kbd>C</kbd></button>
+        <button id="fl" aria-label="Move frame earlier">◀ Move</button><button id="fr" aria-label="Move frame later">Move ▶</button>
+      </div>
+      <div id="frames" role="list" aria-label="Frames" style="margin-top:8px"></div>
+      <div class="row"><button id="play" aria-pressed="false">Play <kbd>P</kbd></button>
+        <label>Speed <select id="fps"><option value="2">2 fps</option><option value="4">4 fps</option><option value="8" selected>8 fps</option><option value="12">12 fps</option></select></label></div>
+    </div>
+
+    <div class="panel" id="p-file" hidden><h2 tabindex="-1">File</h2>
+      <div class="row">
+        <button id="undo">Undo</button><button id="redo">Redo</button>
+        <button id="save">Save project</button><button id="load">Open…</button>
+        <input type="file" id="pfile" accept=".json" class="sr" aria-label="Open project file">
+        <button id="xsheet">Export sprite sheet</button><button id="xframe">Export frame</button><button id="xgif">Export GIF</button>
+        <label>Export scale <select id="xs"><option value="1">×1 (tiny)</option><option value="4">×4</option><option value="8" selected>×8</option><option value="16">×16</option></select></label>
+      </div>
+      <p class="hint">Your work is also auto-saved in this browser. Ctrl+Z undo · Ctrl+Y redo.</p>
+    </div>
+  </aside>
+</div>
+<div id="dw"></div>
+<button id="switchbtn" hidden>SWITCH<br><small>(Space)</small></button>
+<div id="status" role="status" aria-live="polite">Welcome. Tab to the canvas, use arrow keys to move and Space to draw.</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),g=cv.getContext('2d'),bgc=document.createElement('canvas');
+let layers=[{n:'Layer 1',v:1}],li=0,sel=null,clip=null,spaceDown=false,sticky=false,scanOn=false,scanMs=1200,scanT=null,scanItems=[],scanI=0,scanBox=null,dwell=false,dwms=1000,N=32,S=16,zoom=512,frames=[],cur=0,tool='pencil',fg='#1b1b22',bg='#ffffff',pal=[],cursor={x:0,y:0},st=null,undoS=[],redoS=[],timer=null,mirror=false,onion=false,grid=true,keysOn=true,vision='';
+const F=()=>frames[cur][li],blank=()=>new Array(N*N).fill(null),blankF=()=>layers.map(blank),comp=f=>{const o=blank();layers.forEach((l,k)=>{if(!l.v)return;const a=l.o??1;f[k].forEach((c,i)=>{if(!c)return;const b=o[i];o[i]=a>=1?c:b?mix(b.slice(0,7),c,a):c+Math.round(a*255).toString(16).padStart(2,'0')})});return o},at=i=>{for(let k=layers.length-1;k>=0;k--)if(layers[k].v&&frames[cur][k][i])return frames[cur][k][i];return null},say=t=>$('#status').textContent=t;
+const TOOLS=[['pencil','Pencil','B'],['erase','Eraser','E'],['bucket','Bucket fill','G'],['grad','Gradient bucket','H'],['line','Line','L'],['rect','Rectangle','R'],['pick','Eyedropper','I'],['select','Select box','S']];
+const DRAG=['line','rect','grad'];
+const PATS={solid:()=>1,checker:(x,y)=>!((x+y)&1),sparse:(x,y)=>!(x&1||y&1),dense:(x,y)=>!(x&1&&y&1),hlines:(x,y)=>!(y&1),vlines:(x,y)=>!(x&1),diag:(x,y)=>(x+y)%3==0};
+const ok=i=>PATS[$('#brush').value](i%N,i/N|0),BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+
+/* ---------- colour helpers ---------- */
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const hex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+function hsl2(h){const[r,g,b]=rgb(h).map(v=>v/255),M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m;
+ const s=d?d/(1-Math.abs(2*l-1)):0;let H=!d?0:M==r?((g-b)/d)%6:M==g?(b-r)/d+2:(r-g)/d+4;return[(H*60+360)%360,s,l]}
+function fromHsl(h,s,l){s/=100;l/=100;const a=s*Math.min(l,1-l),k=n=>(n+h/30)%12,f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return hex(f(0)*255,f(8)*255,f(4)*255)}
+function nm(h){if(!h)return'transparent';const[H,s,l]=hsl2(h);if(s<.12)return l<.1?'black':l>.92?'white':(l<.35?'dark ':l>.65?'light ':'')+'grey';
+ const L=l<.15?'very dark ':l<.35?'dark ':l>.85?'very light ':l>.65?'light ':'';
+ const n=H<15||H>=345?'red':H<40?(l<.45?'brown':'orange'):H<65?'yellow':H<150?'green':H<190?'teal':H<255?'blue':H<290?'purple':'pink';
+ return L+(s>.8&&l>=.35&&l<=.65?'vivid ':'')+n}
+const mix=(a,b,t)=>{const x=rgb(a),y=rgb(b);return hex(x[0]+(y[0]-x[0])*t,x[1]+(y[1]-x[1])*t,x[2]+(y[2]-x[2])*t)};
+function nearest(h,list){const c=rgb(h);let best=h,bd=1e9;for(const p of list){const q=rgb(p),d=2*(c[0]-q[0])**2+4*(c[1]-q[1])**2+3*(c[2]-q[2])**2;if(d<bd){bd=d;best=p}}return best}
+
+/* ---------- palettes ---------- */
+function ramps(){const out=[];for(let i=0;i<8;i++){const v=12+i*(80/7);out.push(hex(v*2.55,v*2.55,v*2.55))}
+ [[28,45],[0,80],[340,70],[285,55],[50,95],[130,65],[210,70]].forEach(([h,s])=>{for(let i=0;i<8;i++){const t=i/7;out.push(fromHsl((h+(.5-t)*28+360)%360,s*(.55+.45*Math.sin(Math.PI*(.15+.8*t))),11+t*77))}});return out}
+const PRESETS={'Colour ramps (shaded)':ramps,
+ 'Colour-blind safe (Okabe–Ito)':()=>'#000000 #e69f00 #56b4e9 #009e73 #f0e442 #0072b2 #d55e00 #cc79a7 #ffffff'.split(' '),
+ 'PICO-8':()=>'#000000 #1d2b53 #7e2553 #008751 #ab5236 #5f574f #c2c3c7 #fff1e8 #ff004d #ffa300 #ffec27 #00e436 #29adff #83769c #ff77a8 #ffccaa'.split(' '),
+ 'Game Boy (4 greens)':()=>['#0f380f','#306230','#8bac0f','#9bbc0f']};
+function quantize(d,k){let px=[];for(let i=0;i<d.length;i+=4)if(d[i+3]>127)px.push([d[i],d[i+1],d[i+2]]);
+ const boxes=[px];while(boxes.length<k){boxes.sort((a,b)=>b.length-a.length);const b=boxes.shift();if(!b)break;if(b.length<2){boxes.push(b);break}
+  let ch=0,br=-1;for(let c=0;c<3;c++){let lo=255,hi=0;for(const p of b){lo=Math.min(lo,p[c]);hi=Math.max(hi,p[c])}if(hi-lo>br){br=hi-lo;ch=c}}
+  if(br<1){boxes.push(b);break}b.sort((p,q)=>p[ch]-q[ch]);const m=b.length>>1;boxes.push(b.slice(0,m),b.slice(m))}
+ return[...new Set(boxes.filter(b=>b.length).map(b=>{const s=[0,0,0];b.forEach(p=>{s[0]+=p[0];s[1]+=p[1];s[2]+=p[2]});return hex(s[0]/b.length,s[1]/b.length,s[2]/b.length)}))]}
+function sortPal(l){const key=h=>{const[H,s,L]=hsl2(h);return(s<.12?0:1+Math.floor(H/30))*10+L*9.9};return l.slice().sort((a,b)=>key(a)-key(b))}
+function importImage(file){const img=new Image();img.onload=()=>{
+  const c=document.createElement('canvas'),w=Math.min(96,img.width),sc=w/img.width;c.width=w;c.height=Math.max(1,Math.round(img.height*sc));
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);
+  pal=sortPal(quantize(x.getImageData(0,0,c.width,c.height).data,+$('#ncol').value));setFg(pal[0]);setBg(pal[pal.length-1]);
+  if($('#place').checked){push();const k=Math.min(N/img.width,N/img.height),w2=Math.max(1,Math.round(img.width*k)),h2=Math.max(1,Math.round(img.height*k));
+   const t=document.createElement('canvas');t.width=N;t.height=N;const y=t.getContext('2d',{willReadFrequently:true});y.imageSmoothingQuality='high';
+   y.drawImage(img,Math.floor((N-w2)/2),Math.floor((N-h2)/2),w2,h2);const d=y.getImageData(0,0,N,N).data;
+   for(let i=0;i<N*N;i++)F()[i]=d[i*4+3]<128?null:nearest(hex(d[i*4],d[i*4+1],d[i*4+2]),pal);done()}
+  say(`Made a palette of ${pal.length} colours from your image${$('#place').checked?' and placed it on the frame':''}.`);$('#preset').selectedIndex=-1;drawPal();save()};
+ img.onerror=()=>say('Sorry, that image could not be read.');img.src=URL.createObjectURL(file)}
+
+/* ---------- history ---------- */
+const snap=()=>({N,cur,li,layers:layers.map(l=>({...l})),frames:frames.map(f=>f.map(l=>l.slice()))});
+function push(){undoS.push(snap());if(undoS.length>60)undoS.shift();redoS=[]}
+function restore(s){setSize(s.N,false);layers=s.layers.map(l=>({...l}));frames=s.frames.map(f=>f.map(l=>l.slice()));cur=Math.min(s.cur,frames.length-1);li=Math.min(s.li,layers.length-1);sel=null;$('#size').value=N;done()}
+function undo(){if(!undoS.length)return say('Nothing to undo.');redoS.push(snap());restore(undoS.pop());say('Undid last action.')}
+function redo(){if(!redoS.length)return say('Nothing to redo.');undoS.push(snap());restore(redoS.pop());say('Redid action.')}
+
+/* ---------- canvas ---------- */
+function setSize(n,keep=true){const o=N,of=frames;N=n;S=Math.max(1,Math.round(zoom/N));cv.width=cv.height=bgc.width=bgc.height=N*S;cv.style.setProperty('--w',zoom+'px');
+ const b=bgc.getContext('2d');for(let y=0;y<N;y++)for(let x=0;x<N;x++){b.fillStyle=(x+y)&1?'#c9c9d1':'#e6e6ec';b.fillRect(x*S,y*S,S,S)}
+ if(keep){const ox=Math.floor((N-o)/2),oy=ox;frames=of.map(f=>f.map(l=>{const nf=blank();for(let y=0;y<o;y++)for(let x=0;x<o;x++){const X=x+ox,Y=y+oy;if(X>=0&&Y>=0&&X<N&&Y<N)nf[Y*N+X]=l[y*o+x]}return nf}));sel=null}
+ cursor.x=Math.min(cursor.x,N-1);cursor.y=Math.min(cursor.y,N-1);cv.setAttribute('aria-label',`Drawing canvas, ${N} by ${N}. Arrow keys move the cursor. Space uses the current tool.`)}
+function paint(f,a){for(let i=0;i<N*N;i++)if(f[i]){g.fillStyle=f[i];g.globalAlpha=a;g.fillRect((i%N)*S,(i/N|0)*S,S,S)}g.globalAlpha=1}
+function redraw(){g.drawImage(bgc,0,0);if(onion&&cur>0&&!timer)paint(comp(frames[cur-1]),.3);layers.forEach((l,k)=>l.v&&paint(frames[cur][k],l.o??1));if(st&&st.mv){const b=st.buf;for(let y=0;y<b.h;y++)for(let x=0;x<b.w;x++){const c=b.px[y*b.w+x];if(c){g.fillStyle=c;g.fillRect((sel.x+x)*S,(sel.y+y)*S,S,S)}}}
+ if(st&&DRAG.includes(tool)){const m=preview();g.globalAlpha=.85;m.forEach((c,i)=>{g.fillStyle=c||'#fff';g.fillRect((i%N)*S,(i/N|0)*S,S,S)});g.globalAlpha=1}
+ const mq=st&&tool==='select'&&!st.mv?rect(st.a,st.b):sel;
+ if(mq){g.lineWidth=3;g.strokeStyle='#fff';g.strokeRect(mq.x*S+1.5,mq.y*S+1.5,mq.w*S-3,mq.h*S-3);g.lineWidth=1.5;g.strokeStyle='#000';g.setLineDash([6,4]);g.strokeRect(mq.x*S+1.5,mq.y*S+1.5,mq.w*S-3,mq.h*S-3);g.setLineDash([])}
+ if(scanBox){const b=scanBox;g.fillStyle='rgba(255,225,77,.28)';g.fillRect(b.x*S,b.y*S,b.w*S,b.h*S);g.lineWidth=6;g.strokeStyle='#000';g.strokeRect(b.x*S+3,b.y*S+3,b.w*S-6,b.h*S-6);g.lineWidth=3;g.strokeStyle='#ffe14d';g.strokeRect(b.x*S+3,b.y*S+3,b.w*S-6,b.h*S-6)}
+ if(grid&&S>=6){g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=1;g.beginPath();for(let i=0;i<=N;i++){g.moveTo(i*S+.5,0);g.lineTo(i*S+.5,N*S);g.moveTo(0,i*S+.5);g.lineTo(N*S,i*S+.5)}g.stroke()}
+ if(!timer){const x=cursor.x*S,y=cursor.y*S;g.lineWidth=3;g.strokeStyle='#fff';g.strokeRect(x+1.5,y+1.5,S-3,S-3);g.lineWidth=1.5;g.strokeStyle='#000';g.strokeRect(x+1.5,y+1.5,S-3,S-3)}
+ $('#qplay').setAttribute('aria-pressed',!!timer);$('#qplay').textContent=timer?'Pause':'Play';$('#pen').setAttribute('aria-pressed',!!st);$('#pen').textContent=st?'Pen down':'Pen up';
+ $('#info').textContent=`${cursor.x+1}, ${cursor.y+1} — ${nm(at(cursor.y*N+cursor.x))}`}
+function done(){redraw();thumbs();syncColors();drawLayers();save()}
+
+/* ---------- tools ---------- */
+function line(a,b){const out=[];let[x,y]=a,dx=Math.abs(b[0]-x),dy=-Math.abs(b[1]-y),sx=x<b[0]?1:-1,sy=y<b[1]?1:-1,e=dx+dy;
+ for(;;){out.push([x,y]);if(x==b[0]&&y==b[1])break;const e2=2*e;if(e2>=dy){e+=dy;x+=sx}if(e2<=dx){e+=dx;y+=sy}}return out}
+function region(x,y){const t=F()[y*N+x],seen=new Uint8Array(N*N),out=[],stk=[[x,y]];
+ while(stk.length){const[a,b]=stk.pop();if(a<0||b<0||a>=N||b>=N)continue;const i=b*N+a;if(seen[i]||F()[i]!==t)continue;seen[i]=1;out.push(i);stk.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}return out}
+const rect=(a,b)=>({x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),w:Math.abs(a[0]-b[0])+1,h:Math.abs(a[1]-b[1])+1});
+function withMirror(m){if(mirror)[...m].forEach(([i,c])=>{m.set((i/N|0)*N+(N-1-i%N),c)});return m}
+function preview(){const m=new Map(),a=st.a,b=st.b;
+ if(tool==='line')line(a,b).forEach(([x,y])=>{if(ok(y*N+x))m.set(y*N+x,st.c)});
+ else if(tool==='rect'){const r=rect(a,b),f=$('#filled').checked;for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)if((f||x==r.x||x==r.x+r.w-1||y==r.y||y==r.y+r.h-1)&&ok(y*N+x))m.set(y*N+x,st.c)}
+ else{const dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy,n=$('#bands').value,sn=$('#snap').checked;
+  for(const i of st.reg){let t=l2?Math.max(0,Math.min(1,(((i%N)-a[0])*dx+((i/N|0)-a[1])*dy)/l2)):0,c;
+   if(n==='d')c=t>(BAYER[((i/N|0)%4)*4+i%N%4]+.5)/16?st.o:st.c;
+   else{if(+n>1)t=Math.min(Math.floor(t*n),n-1)/(n-1);c=mix(st.c,st.o,t);if(sn)c=nearest(c,pal.concat([st.c,st.o]))}
+   m.set(i,c)}}
+ return tool==='grad'?m:withMirror(m)}
+function begin(x,y,alt){if(timer)return say('Pause playback to edit.');const c=alt?bg:fg,o=alt?fg:bg;cursor={x,y};
+ if(tool==='pick'){const v=at(y*N+x);if(v){alt?setBg(v):setFg(v);say('Picked '+nm(v))}else say('That pixel is transparent.');return redraw()}
+ if(tool==='select')return selBegin(x,y);
+ if(!layers[li].v)return say('This layer is hidden. Show it to draw on it.');
+ if(tool==='bucket'){push();const r=region(x,y),pt=$('#brush').value!=='solid';r.forEach(i=>F()[i]=!pt||ok(i)?c:o);say(`Filled ${r.length} pixels with ${nm(c)}`+(pt?' and '+nm(o):''));return done()}
+ st={a:[x,y],b:[x,y],c,o};
+ if(tool==='grad')st.reg=region(x,y);
+ if(tool==='pencil'||tool==='erase'){push();st.col=tool==='erase'?null:c;stroke([x,y])}
+ redraw()}
+function selBegin(x,y){if(sel&&x>=sel.x&&x<sel.x+sel.w&&y>=sel.y&&y<sel.y+sel.h){if(!layers[li].v)return say('This layer is hidden.');push();const buf=grab(sel);wipe(sel);st={mv:1,a:[x,y],sx:sel.x,sy:sel.y,buf};say('Moving the selection. Move, then release.')}else{sel=null;st={a:[x,y],b:[x,y]}}redraw()}
+const grab=r=>{const px=[];for(let j=0;j<r.h;j++)for(let i=0;i<r.w;i++)px.push(F()[(r.y+j)*N+r.x+i]);return{w:r.w,h:r.h,px}};
+const wipe=r=>{for(let j=0;j<r.h;j++)for(let i=0;i<r.w;i++)F()[(r.y+j)*N+r.x+i]=null};
+function stamp(b,x0,y0){for(let j=0;j<b.h;j++)for(let i=0;i<b.w;i++){const c=b.px[j*b.w+i],X=x0+i,Y=y0+j;if(c&&X>=0&&Y>=0&&X<N&&Y<N)F()[Y*N+X]=c}}
+function selOp(op){if(op==='all'){sel={x:0,y:0,w:N,h:N};redraw();return say('Selected everything.')}
+ if(op==='paste'){if(!clip)return say('Nothing copied yet.');if(!layers[li].v)return say('This layer is hidden.');push();
+  const x=Math.max(0,Math.min(cursor.x,N-clip.w)),y=Math.max(0,Math.min(cursor.y,N-clip.h));stamp(clip,x,y);sel={x,y,w:Math.min(clip.w,N-x),h:Math.min(clip.h,N-y)};say('Pasted at the cursor.');return done()}
+ if(!sel)return say('Select an area first: choose Select box and drag, or press Ctrl+A.');
+ if(op==='copy'){clip=grab(sel);return say(`Copied ${sel.w} by ${sel.h}.`)}
+ if(!layers[li].v)return say('This layer is hidden.');push();const b=grab(sel);if(op==='cut')clip=b;
+ if(op==='fh'||op==='fv'){const px=b.px.map((_,k)=>op==='fh'?b.px[(k/b.w|0)*b.w+b.w-1-k%b.w]:b.px[(b.h-1-(k/b.w|0))*b.w+k%b.w]);wipe(sel);stamp({w:b.w,h:b.h,px},sel.x,sel.y)}else wipe(sel);
+ say({cut:'Cut to clipboard.',clear:'Selection cleared.',fh:'Flipped left to right.',fv:'Flipped top to bottom.'}[op]);done()}
+function stroke(p){const m=withMirror(new Map(line(st.b,p).filter(([x,y])=>st.col===null||ok(y*N+x)).map(([x,y])=>[y*N+x,st.col])));m.forEach((c,i)=>F()[i]=c);st.b=p}
+function move(x,y){cursor={x,y};if(st){if(st.mv){sel.x=Math.max(0,Math.min(N-st.buf.w,st.sx+x-st.a[0]));sel.y=Math.max(0,Math.min(N-st.buf.h,st.sy+y-st.a[1]))}else if(tool==='pencil'||tool==='erase')stroke([x,y]);else st.b=[x,y]}redraw()}
+function end(){if(!st)return;
+ if(tool==='select'){if(st.mv){stamp(st.buf,sel.x,sel.y);say('Selection placed.')}else{sel=rect(st.a,st.b);say(`Selected ${sel.w} by ${sel.h}. Ctrl+C copy, Ctrl+X cut, Ctrl+V paste, Delete clears.`)}st=null;return done()}
+ if(DRAG.includes(tool)){push();preview().forEach((c,i)=>F()[i]=c);say(tool==='grad'?'Gradient applied.':'Shape drawn.')}st=null;done()}
+// one "click" for dwell: starts, or finishes, whatever the tool needs
+function act(x,y){if(st&&(DRAG.includes(tool)||tool==='select')){move(x,y);end()}else{begin(x,y,false);if(st&&!DRAG.includes(tool)&&tool!=='select')end()}}
+function setTool(t){tool=t;st=null;document.querySelectorAll('#toolbtns button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+ say(TOOLS.find(x=>x[0]===t)[1]+' selected'+(t==='grad'?'. Drag across an area: it fills with a blend from colour 1 to colour 2 in that direction.':DRAG.includes(t)||t==='select'?'. Hold Space and move with the arrow keys, then release. Or turn on Sticky Space.':'.'));redraw()}
+
+/* ---------- pointer ---------- */
+const pos=e=>{const r=cv.getBoundingClientRect();return[Math.max(0,Math.min(N-1,Math.floor((e.clientX-r.left)/r.width*N))),Math.max(0,Math.min(N-1,Math.floor((e.clientY-r.top)/r.height*N)))]};
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);cv.focus();const[x,y]=pos(e);begin(x,y,e.button===2)});
+cv.addEventListener('pointermove',e=>{const[x,y]=pos(e);if(x!==cursor.x||y!==cursor.y)move(x,y)});
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+
+/* ---------- colours UI ---------- */
+function setFg(c){fg=c;syncColors()}function setBg(c){bg=c;syncColors()}
+function syncColors(){$('#fgbox').style.background=fg;$('#bgbox').style.background=bg;$('#custom').value=fg;
+ $('#fgname').textContent='Colour 1: '+nm(fg);$('#bgname').textContent='Colour 2: '+nm(bg);drawPal()}
+function drawPal(){const el=$('#pal');el.innerHTML='';pal.forEach((c,i)=>{const b=document.createElement('button');b.className='sw';b.style.background=c;
+ const r=c===fg?'1':c===bg?'2':'';if(r)b.dataset.r=r;b.textContent=r;b.style.color=hsl2(c)[2]>.5?'#000':'#fff';
+ b.setAttribute('aria-label',`${i<9?'Key '+(i+1)+', ':''}${nm(c)} ${c}${r?', colour '+r:''}`);b.title=nm(c);
+ b.onclick=e=>{e.shiftKey?setBg(c):setFg(c);say('Colour '+(e.shiftKey?'2: ':'1: ')+nm(c))};b.oncontextmenu=e=>{e.preventDefault();setBg(c)};el.append(b)})}
+function thumbs(){const el=$('#frames');el.innerHTML='';frames.forEach((f,i)=>{const b=document.createElement('button'),c=document.createElement('canvas');b.className='fr';b.setAttribute('role','listitem');
+ b.setAttribute('aria-label',`Frame ${i+1} of ${frames.length}`);c.width=c.height=N;const x=c.getContext('2d');comp(f).forEach((v,j)=>{if(v){x.fillStyle=v;x.fillRect(j%N,j/N|0,1,1)}});
+ b.append(c,String(i+1));b.onclick=()=>{cur=i;redraw();mark();say('Frame '+(i+1))};el.append(b)});mark()}
+function mark(){[...$('#frames').children].forEach((b,i)=>i===cur?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))}
+
+/* ---------- layers ---------- */
+function drawLayers(){const el=$('#layers');el.innerHTML='';for(let k=layers.length-1;k>=0;k--){const l=layers[k],r=document.createElement('div'),a=document.createElement('button'),e=document.createElement('button');
+ r.className='lr';r.setAttribute('role','listitem');a.textContent=l.n+((l.o??1)<1?` (${Math.round(l.o*100)}%)`:'');if(k===li)a.setAttribute('aria-current','true');a.onclick=()=>{li=k;drawLayers();say('Editing '+l.n)};
+ e.textContent=l.v?'Shown':'Hidden';e.setAttribute('aria-pressed',l.v?'true':'false');e.setAttribute('aria-label',l.n+(l.v?' is shown. Hide it':' is hidden. Show it'));
+ e.onclick=()=>{l.v=l.v?0:1;drawLayers();redraw();thumbs();save();say(l.n+(l.v?' shown':' hidden'))};r.append(a,e);el.append(r)}const o=Math.round((layers[li].o??1)*100);$('#lop').value=o;$('#lopv').textContent=o+'%'}
+function ladd(){push();let k=layers.length+1;while(layers.some(l=>l.n==='Layer '+k))k++;layers.push({n:'Layer '+k,v:1});frames.forEach(f=>f.push(blank()));li=layers.length-1;done();say('Added '+layers[li].n+' on top.')}
+function ldel(){if(layers.length<2)return say('Can’t delete the only layer.');push();const n=layers[li].n;layers.splice(li,1);frames.forEach(f=>f.splice(li,1));li=Math.min(li,layers.length-1);done();say('Deleted '+n)}
+function lmove(d){const j=li+d;if(j<0||j>=layers.length)return say('Can’t move further.');push();[layers[li],layers[j]]=[layers[j],layers[li]];frames.forEach(f=>[f[li],f[j]]=[f[j],f[li]]);li=j;done();say(layers[li].n+' is now '+(d>0?'higher':'lower'))}
+
+/* ---------- frames & playback ---------- */
+function fnew(){push();frames.splice(cur+1,0,blankF());cur++;done();say(`New frame ${cur+1} of ${frames.length}`)}
+function fdup(){push();frames.splice(cur+1,0,frames[cur].map(l=>l.slice()));cur++;done();say(`Copied to frame ${cur+1}`)}
+function fdel(){if(frames.length<2)return say('Can’t delete the only frame. Clear it instead.');push();frames.splice(cur,1);cur=Math.min(cur,frames.length-1);done();say('Deleted. Now on frame '+(cur+1))}
+function fclr(){push();frames[cur][li]=blank();done();say('Cleared this layer on this frame. Undo brings it back.')}
+function fmove(d){const j=cur+d;if(j<0||j>=frames.length)return say('Can’t move further.');push();[frames[cur],frames[j]]=[frames[j],frames[cur]];cur=j;done();say('Frame is now number '+(cur+1))}
+function nav(d){if(timer)return;cur=(cur+d+frames.length)%frames.length;redraw();mark();say(`Frame ${cur+1} of ${frames.length}`)}
+function play(){const b=$('#play');if(timer){clearInterval(timer);timer=null;b.setAttribute('aria-pressed','false');b.firstChild.textContent='Play ';say('Paused.');return redraw()}
+ let i=cur;b.setAttribute('aria-pressed','true');b.firstChild.textContent='Pause ';say('Playing.');
+ timer=setInterval(()=>{cur=i;redraw();mark();i=(i+1)%frames.length},1000/+$('#fps').value)}
+
+/* ---------- files ---------- */
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function sheet(list,sc){const c=document.createElement('canvas');c.width=N*list.length*sc;c.height=N*sc;const x=c.getContext('2d');
+ list.forEach((f,k)=>f.forEach((v,i)=>{if(v){x.fillStyle=v;x.fillRect((k*N+i%N)*sc,(i/N|0)*sc,sc,sc)}}));return c}
+const exportPNG=(c,n)=>c.toBlob(b=>{dl(b,n);say('Downloaded '+n)});
+function adopt(d){N=d.N;layers=d.layers||[{n:'Layer 1',v:1}];frames=d.frames.map(f=>Array.isArray(f[0])?f:[f]);pal=d.pal;fg=d.fg;bg=d.bg;li=0;sel=null}
+function loadProject(t){try{const d=JSON.parse(t);adopt(d);cur=0;setSize(N,false);$('#size').value=N;undoS=[];redoS=[];done();say('Project opened.')}catch(e){say('That file could not be opened.')}}
+function lzw(px){const o=[];let bits=0,nb=0,w=9,nx=258;const d=new Map(),em=c=>{bits|=c<<nb;nb+=w;while(nb>=8){o.push(bits&255);bits>>=8;nb-=8}},bump=()=>{if(nx>(1<<w)-1&&w<12)w++};
+ em(256);let p=px[0];for(let i=1;i<px.length;i++){const k=px[i],key=p<<8|k,v=d.get(key);
+  if(v!==undefined)p=v;else{em(p);bump();if(nx<4096)d.set(key,nx++);else{em(256);d.clear();nx=258;w=9}p=k}}
+ em(p);bump();em(257);if(nb)o.push(bits&255);return o}
+function gifBytes(list,sc,fps){list=list.map(f=>f.map(v=>!v?null:v.length>7?(parseInt(v.slice(7),16)>=128?v.slice(0,7):null):v));const cnt=new Map();list.forEach(f=>f.forEach(v=>v&&cnt.set(v,(cnt.get(v)||0)+1)));
+ const ps=[...cnt].sort((a,b)=>b[1]-a[1]).slice(0,255).map(e=>e[0]),ix=new Map(ps.map((c,i)=>[c,i+1])),W=N*sc,u=n=>[n&255,n>>8],ch=t=>[...t].map(c=>c.charCodeAt(0)),b=ch('GIF89a');
+ const idx=v=>{if(!v)return 0;if(!ix.has(v))ix.set(v,ix.get(nearest(v,ps)));return ix.get(v)};
+ b.push(...u(W),...u(W),0xF7,0,0,0,0,0);for(let i=0;i<255;i++)b.push(...(ps[i]?rgb(ps[i]):[0,0,0]));
+ b.push(0x21,0xFF,11,...ch('NETSCAPE2.0'),3,1,0,0,0);
+ list.forEach(f=>{const px=new Uint8Array(W*W),m=f.map(idx);for(let y=0;y<W;y++)for(let x=0;x<W;x++)px[y*W+x]=m[((y/sc)|0)*N+((x/sc)|0)];
+  b.push(0x21,0xF9,4,9,...u(Math.round(100/fps)),0,0,0x2C,0,0,0,0,...u(W),...u(W),0,8);
+  const d=lzw(px);for(let i=0;i<d.length;i+=255){const c=d.slice(i,i+255);b.push(c.length,...c)}b.push(0)});
+ b.push(0x3B);return new Uint8Array(b)}
+function save(){try{localStorage.setItem('accesspixel',JSON.stringify({N,layers,frames,pal,fg,bg}))}catch(e){}}
+
+/* ---------- wiring ---------- */
+TOOLS.forEach(([id,label,k])=>{const b=document.createElement('button');b.dataset.t=id;b.setAttribute('aria-pressed',id===tool);b.innerHTML=`${label}<kbd>${k}</kbd>`;b.onclick=()=>{setTool(id);cv.focus()};$('#toolbtns').append(b)});
+const toggle=(id,fn)=>$(id).onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);fn(on);redraw();say(e.currentTarget.textContent.replace(/\s+\S{1,2}$/,'')+(on?' on':' off'))};
+toggle('#mirror',v=>mirror=v);toggle('#onion',v=>onion=v);toggle('#gridbtn',v=>grid=v);
+Object.keys(PRESETS).forEach(k=>$('#preset').add(new Option(k,k)));
+$('#preset').onchange=e=>{pal=PRESETS[e.target.value]();setFg(pal.find(c=>hsl2(c)[2]<.2)||pal[0]);setBg(pal[pal.length-1]);say(`${e.target.value}: ${pal.length} colours loaded.`);save()};
+$('#theme').onchange=e=>{e.target.value?document.documentElement.dataset.theme=e.target.value:delete document.documentElement.dataset.theme};
+$('#large').onchange=e=>{e.target.checked?document.documentElement.dataset.large='':delete document.documentElement.dataset.large};
+$('#vision').onchange=e=>{vision=e.target.value;$('#vf').style.filter=vision?`url(#f-${vision})`:'';say(vision?'Previewing how this looks with '+e.target.selectedOptions[0].text:'Colour-vision preview off')};
+$('#keys').onchange=e=>{keysOn=e.target.checked;say('Single-key shortcuts '+(keysOn?'on':'off')+'.')};
+$('#size').onchange=e=>{push();setSize(+e.target.value);done();say(`Canvas is now ${N} by ${N}.`)};
+$('#zoom').onchange=e=>{zoom=+e.target.value;setSize(N,false);redraw()};
+$('#custom').oninput=e=>setFg(e.target.value);
+$('#addc').onclick=()=>{if(!pal.includes(fg)){pal.push(fg);drawPal();save()}say('Added '+nm(fg)+' to the palette.')};
+$('#remc').onclick=()=>{pal=pal.filter(c=>c!==fg);drawPal();save();say('Removed from palette. Colours already drawn are unchanged.')};
+$('#swap').onclick=swap;function swap(){[fg,bg]=[bg,fg];syncColors();say('Swapped colours.')}
+$('#imp').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(/\.(hex|txt)$/i.test(f.name))f.text().then(t=>{pal=[...new Set((t.match(/[0-9a-f]{6}/gi)||[]).map(h=>'#'+h.toLowerCase()))];setFg(pal[0]);setBg(pal[pal.length-1]);say(`Loaded ${pal.length} colours.`)});else importImage(f);e.target.value=''};
+$('#savepal').onclick=()=>dl(new Blob([pal.map(c=>c.slice(1)).join('\n')],{type:'text/plain'}),'palette.hex');
+$('#fnew').onclick=fnew;$('#fdup').onclick=fdup;$('#fdel').onclick=fdel;$('#fclr').onclick=fclr;$('#fl').onclick=()=>fmove(-1);$('#fr').onclick=()=>fmove(1);
+$('#play').onclick=play;$('#fps').onchange=()=>{if(timer){play();play()}};
+$('#undo').onclick=undo;$('#redo').onclick=redo;
+$('#save').onclick=()=>dl(new Blob([JSON.stringify({N,layers,frames,pal,fg,bg})],{type:'application/json'}),'access-pixel-project.json');
+$('#load').onclick=()=>$('#pfile').click();$('#pfile').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(loadProject);e.target.value=''};
+const XS=()=>+$('#xs').value;
+$('#xsheet').onclick=()=>exportPNG(sheet(frames.map(comp),XS()),'sprite-sheet.png');$('#xframe').onclick=()=>exportPNG(sheet([comp(frames[cur])],XS()),'frame.png');
+$('#xgif').onclick=()=>{say('Making GIF…');setTimeout(()=>{dl(new Blob([gifBytes(frames.map(comp),XS(),+$('#fps').value)],{type:'image/gif'}),'animation.gif');say(`GIF downloaded: ${frames.length} frame${frames.length>1?'s':''}, ${N*XS()} pixels square.`)},30)};
+$('#ladd').onclick=ladd;$('#ldel').onclick=ldel;$('#lup').onclick=()=>lmove(1);$('#ldn').onclick=()=>lmove(-1);
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>selOp(b.dataset.s));
+$('#dwell').onchange=e=>{dwell=e.target.checked;say(dwell?'Dwell click on. Hold the pointer still over a button or the canvas and a ring will fill, then it clicks.':'Dwell click off.')};
+$('#dwms').onchange=e=>dwms=+e.target.value;
+$('#sticky').onchange=e=>{sticky=e.target.checked;say(sticky?'Sticky Space on: tap Space to start drawing, tap again to stop.':'Sticky Space off: hold Space while moving with the arrow keys to draw.')};
+$('#p-settings').addEventListener('change',()=>{try{localStorage.setItem('accesspixel-prefs',JSON.stringify({theme:$('#theme').value,large:$('#large').checked,dwell,dwms,sticky,keysOn,vision,scan:$('#scan').checked,scanms:$('#scanms').value,padt:$('#padt').checked}))}catch(e){}});
+/* ---------- menu bar ---------- */
+let openId=null;
+function openMenu(id,focus=true){const was=openId===id;document.querySelectorAll('#drawer>.panel').forEach(p=>p.hidden=true);
+ document.querySelectorAll('[data-menu]').forEach(b=>b.setAttribute('aria-expanded','false'));
+ if(was){openId=null;$('#drawer').hidden=true;return say('Menu closed.')}
+ openId=id;const p=$('#p-'+id),h=p.querySelector('h2');p.hidden=false;$('#drawer').hidden=false;
+ document.querySelector(`[data-menu="${id}"]`).setAttribute('aria-expanded','true');say(h.textContent+' menu open. Escape closes it.');if(focus)h.focus({preventScroll:true})}
+function closeMenu(){const id=openId;if(!id)return;openMenu(id,false);document.querySelector(`[data-menu="${id}"]`).focus()}
+document.querySelectorAll('[data-menu]').forEach(b=>b.onclick=()=>openMenu(b.dataset.menu));
+$('#dclose').onclick=closeMenu;$('#qundo').onclick=undo;$('#qredo').onclick=redo;$('#qplay').onclick=play;
+new ResizeObserver(()=>document.documentElement.style.setProperty('--bar',$('#menubar').offsetHeight+'px')).observe($('#menubar'));
+
+/* ---------- opacity ---------- */
+$('#lop').oninput=e=>{const v=+e.target.value;layers[li].o=v/100;drawLayers();redraw();thumbs();save()};
+
+/* ---------- on-screen pad ---------- */
+const clampN=v=>Math.max(0,Math.min(N-1,v));
+function stepCursor(dx,dy){const n=+$('#step').value,x=clampN(cursor.x+dx*n),y=clampN(cursor.y+dy*n);move(x,y);if(!st)say(`${x+1}, ${y+1}: ${nm(at(y*N+x))}`)}
+$('#pen').onclick=()=>{if(timer)return say('Pause playback to edit.');st?end():begin(cursor.x,cursor.y,false)};
+document.querySelectorAll('[data-m]').forEach(b=>{const[dx,dy]=b.dataset.m.split(',').map(Number);let t,iv,rp=0;const stop=()=>{clearTimeout(t);clearInterval(iv)};
+ b.onclick=()=>{if(rp){rp=0;return}stepCursor(dx,dy)};
+ b.onpointerdown=()=>{rp=0;t=setTimeout(()=>{rp=1;iv=setInterval(()=>stepCursor(dx,dy),90)},450)};
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop))});
+$('#padt').onchange=e=>{$('#pad').hidden=!e.target.checked;say('On-screen pad '+(e.target.checked?'shown below the palette.':'hidden.'))};
+
+/* ---------- switch scanning (one switch: Space, Enter or the big button) ---------- */
+const q=s=>[...document.querySelectorAll(s)];
+const nameOf=e=>{const a=e.getAttribute('aria-label');if(a)return a;const f=n=>[...n.childNodes].find(c=>c.nodeType===3&&c.textContent.trim()),t=f(e)||(e.closest('label')&&f(e.closest('label')));return t?t.textContent.trim():e.textContent.trim().replace(/\s+/g,' ')||e.id};
+const sclr=()=>{q('.scan').forEach(e=>e.classList.remove('scan'));scanBox=null};
+function scanShow(quiet){sclr();const it=scanItems[scanI];it.show();if(!quiet)say(it.n);redraw()}
+const scanTick=()=>{scanI=(scanI+1)%scanItems.length;scanShow()};
+function scanSet(items,quiet){scanItems=items;scanI=0;scanShow(quiet);clearInterval(scanT);scanT=setInterval(scanTick,scanMs)}
+function scanPick(){if(!scanOn)return;const it=scanItems[scanI];sclr();it.pick()}
+function useEl(e){if(e.tagName==='SELECT'){e.selectedIndex=(e.selectedIndex+1)%e.options.length;e.dispatchEvent(new Event('change',{bubbles:true}));say(nameOf(e)+': '+e.selectedOptions[0].text)}
+ else if(e.type==='range'){e.value=+e.value>=100?0:+e.value+25;e.dispatchEvent(new Event('input',{bubbles:true}));say(nameOf(e)+' '+e.value+' percent')}
+ else e.click()}
+const BACK=()=>({n:'Back',show(){},pick:scanMain});
+function scanEls(els){els=els.filter(e=>e.offsetParent!==null&&!e.disabled);const list=[];
+ if(els.length>4){const n=Math.ceil(els.length/4);for(let i=0;i<els.length;i+=n){const part=els.slice(i,i+n);list.push({n:part.length>1?`${nameOf(part[0])} and ${part.length-1} more`:nameOf(part[0]),show:()=>part.forEach(e=>e.classList.add('scan')),pick:()=>scanEls(part)})}}
+ else els.forEach(e=>list.push({n:nameOf(e),show:()=>e.classList.add('scan'),pick:()=>{useEl(e);scanMain()}}));
+ list.push(BACK());scanSet(list)}
+function span(lo,hi,ax,fx){const len=hi-lo+1,n=len<=4?1:Math.ceil(len/4),list=[];
+ for(let a=lo;a<=hi;a+=n){const b=Math.min(hi,a+n-1);
+  list.push({n:(ax==='y'?'Rows ':'Columns ')+(a===b?a+1:`${a+1} to ${b+1}`),show:()=>{scanBox=ax==='y'?{x:0,y:a,w:N,h:b-a+1}:{x:a,y:fx,w:b-a+1,h:1}},
+   pick:()=>{if(a!==b)span(a,b,ax,fx);else if(ax==='y')span(0,N-1,'x',a);else{act(a,fx);scanMain()}}})}
+ list.push(BACK());scanSet(list)}
+function scanMain(){const G=(n,sel,menu)=>({n,show:()=>{if(menu){const b=document.querySelector(`[data-menu="${menu}"]`);b&&b.classList.add('scan')}else q(sel).forEach(e=>e.classList.add('scan'))},
+  pick:()=>{if(menu&&openId!==menu)openMenu(menu,false);scanEls(q(sel))}});
+ scanSet([{n:'Canvas: choose a pixel to use the tool on',show:()=>{scanBox={x:0,y:0,w:N,h:N}},pick:()=>span(0,N-1,'y')},
+  G('Tools','#toolbtns button'),G('Tool options','#mirror,#onion,#gridbtn,#filled,#brush,#bands,#snap,#size,#zoom','options'),
+  G('Colours','#pal .sw,#swap,#addc,#remc,#preset','colours'),G('Layers','#ladd,#ldel,#lup,#ldn,#layers button,#lop','layers'),
+  G('Frames and playback','#fnew,#fdup,#fdel,#fclr,#fl,#fr,#play,#fps,#frames .fr','frames'),G('Selection','[data-s]','selection'),
+  G('Undo, redo and files','#undo,#redo,#save,#xgif,#xsheet,#xframe,#xs','file'),G('Settings','#theme,#large,#vision,#keys,#sticky,#padt,#scanms,#dwell,#dwms','settings'),
+  {n:'Stop scanning',show(){},pick:()=>{$('#scan').checked=false;setScan(false)}}],true)}
+function setScan(on){scanOn=on;clearInterval(scanT);sclr();$('#switchbtn').hidden=!on;
+ if(on){scanMain();say('Switch scanning on. Press Space, Enter or the big Switch button to choose the highlighted item. Escape turns it off.')}else{say('Switch scanning off.');redraw()}}
+$('#scan').onchange=e=>setScan(e.target.checked);
+$('#scanms').onchange=e=>{scanMs=+e.target.value;if(scanOn){clearInterval(scanT);scanT=setInterval(scanTick,scanMs)}};
+$('#switchbtn').onclick=scanPick;
+document.addEventListener('keydown',e=>{if(scanOn&&(e.key===' '||e.key==='Enter')){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)scanPick()}},true);
+document.addEventListener('keyup',e=>{if(scanOn&&(e.key===' '||e.key==='Enter')){e.preventDefault();e.stopImmediatePropagation()}},true);
+
+/* dwell click: works on the canvas and on every button */
+let dw={x:-99,y:-99,t:0,armed:false};const dwEl=$('#dw');
+document.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'&&Math.hypot(e.clientX-dw.x,e.clientY-dw.y)>10)dw={x:e.clientX,y:e.clientY,t:performance.now(),armed:true}});
+(function loop(){requestAnimationFrame(loop);if(!dwell||!dw.armed||timer&&0){dwEl.style.display='none';return}
+ const el=document.elementFromPoint(dw.x,dw.y),hit=el&&(el===cv?cv:el.closest('button,label,input[type=checkbox]'));
+ if(!hit){dwEl.style.display='none';dw.t=performance.now();return}
+ const p=Math.min(1,(performance.now()-dw.t)/dwms);dwEl.style.display='block';dwEl.style.left=dw.x-22+'px';dwEl.style.top=dw.y-22+'px';dwEl.style.background=`conic-gradient(var(--focus) ${p*360}deg,transparent 0)`;
+ if(p>=1){dw.armed=false;dwEl.style.display='none';if(hit===cv){const[x,y]=pos({clientX:dw.x,clientY:dw.y});act(x,y)}else hit.click()}})();
+
+document.addEventListener('keydown',e=>{
+ const ctl=e.ctrlKey||e.metaKey,fld=/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName),k=e.key.toLowerCase();
+ if(ctl&&(k==='z'||k==='y')){e.preventDefault();(k==='y'||e.shiftKey)?redo():undo();return}
+ if(ctl&&!fld&&k.length===1&&'cxva'.includes(k)){e.preventDefault();selOp({c:'copy',x:'cut',v:'paste',a:'all'}[k]);return}
+ if(ctl||e.altKey)return;
+ if(scanOn&&k==='escape'){$('#scan').checked=false;setScan(false);return}
+ if(k==='escape'&&openId&&e.target.closest&&e.target.closest('#drawer,#menubar')){closeMenu();return}
+ if(k==='escape'&&!fld){if(st&&st.mv){st=null;undo()}else if(st)st=null;else sel=null;redraw();say('Cancelled.');return}
+ if(e.target===cv){const d={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[k];
+  if(d){e.preventDefault();const x=Math.max(0,Math.min(N-1,cursor.x+d[0])),y=Math.max(0,Math.min(N-1,cursor.y+d[1]));move(x,y);if(!st)say(`${x+1}, ${y+1}: ${nm(at(y*N+x))}`);return}
+  if(k===' '||k==='enter'){e.preventDefault();if(e.repeat)return;if(sticky){st?end():begin(cursor.x,cursor.y,e.shiftKey)}else{spaceDown=true;begin(cursor.x,cursor.y,e.shiftKey)}return}}
+ if(!keysOn||fld)return;
+ const t=TOOLS.find(x=>x[2].toLowerCase()===k);
+ if(t)return setTool(t[0]);
+ if(/^[1-9]$/.test(k)&&pal[k-1])return setFg(pal[k-1]);
+ ({m:()=>$('#mirror').click(),o:()=>$('#onion').click(),'#':()=>$('#gridbtn').click(),p:play,n:fnew,d:fdup,c:fclr,delete:()=>sel?selOp('clear'):fdel(),x:swap,'[':()=>nav(-1),']':()=>nav(1)})[k]?.();
+});
+document.addEventListener('keyup',e=>{if((e.key===' '||e.key==='Enter')&&spaceDown){spaceDown=false;if(st)end()}});
+
+/* ---------- start ---------- */
+try{const d=JSON.parse(localStorage.getItem('accesspixel'));if(d&&d.frames)adopt(d)}catch(e){}
+if(!pal.length){pal=ramps();fg=pal[3];bg=pal[7]}
+if(!frames.length){frames=[blankF()]}
+$('#size').value=N;setSize(N,false);setTool('pencil');say('Welcome. Tab to the canvas, use arrow keys to move and Space to draw.');done();
+try{const p=JSON.parse(localStorage.getItem('accesspixel-prefs'));if(p)[['theme','value',p.theme],['large','checked',p.large],['dwell','checked',p.dwell],['dwms','value',p.dwms],['sticky','checked',p.sticky],['keys','checked',p.keysOn],['vision','value',p.vision],['padt','checked',p.padt],['scanms','value',p.scanms],['scan','checked',p.scan]].forEach(([i,k,v])=>{if(v!==undefined){$('#'+i)[k]=v;$('#'+i).dispatchEvent(new Event('change'))}})}catch(e){}
+</script>
+</body>
+</html>
